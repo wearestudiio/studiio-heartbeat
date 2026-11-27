@@ -1,0 +1,25 @@
+name: STUDiiO check-in
+# Runs on GitHub's clock four times an hour; the STUDiiO iMac Pro job loop stamps vars.IMAC_LOOP_PASS after each pass.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: checkin
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Compare the last check-in with the limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LAST: ${{ vars.IMAC_LOOP_PASS }}
+          LIMIT: ${{ vars.STALE_AFTER_MINUTES || '45' }}
+        run: .github/checkin.sh
